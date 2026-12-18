@@ -372,6 +372,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var title = document.getElementById('workLightboxTitle');
         var counter = document.getElementById('workLightboxCounter');
         var image = document.getElementById('workLightboxImage');
+        var video = document.getElementById('workLightboxVideo');
         var panel = lightbox.querySelector('.work-lightbox-panel');
         var prev = lightbox.querySelector('[data-lightbox-prev]');
         var next = lightbox.querySelector('[data-lightbox-next]');
@@ -383,13 +384,35 @@ document.addEventListener('DOMContentLoaded', function () {
         function getFocusableElements() {
             if (!panel) return [];
             return Array.prototype.slice.call(panel.querySelectorAll(
-                'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                'button:not([disabled]), video[controls]:not([hidden]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
             ));
         }
 
+        function stopVideo() {
+            if (!video || !video.hasAttribute('src')) return;
+            video.pause();
+            video.removeAttribute('src');
+            video.removeAttribute('poster');
+            video.load();
+        }
+
+        // Ролик лежит в том же списке, что и фото; рядом с X.mp4 — заставка X-poster.jpg
         function render() {
             if (!photos.length || !image) return;
-            image.src = photos[current];
+            var src = photos[current];
+            var isVideo = !!video && /\.mp4$/i.test(src);
+            stopVideo();
+            image.hidden = isVideo;
+            if (video) video.hidden = !isVideo;
+            if (isVideo) {
+                image.removeAttribute('src');
+                video.poster = src.replace(/\.mp4$/i, '-poster.jpg');
+                video.src = src;
+                video.setAttribute('aria-label', title ? title.textContent : 'Видео');
+                if (counter) counter.textContent = (current + 1) + ' / ' + photos.length;
+                return;
+            }
+            image.src = src;
             image.alt = (title ? title.textContent : 'Фото объекта') + ' — ' + (current + 1);
             if (counter) counter.textContent = (current + 1) + ' / ' + photos.length;
         }
@@ -404,13 +427,14 @@ document.addEventListener('DOMContentLoaded', function () {
             lightbox.classList.remove('open');
             lightbox.setAttribute('aria-hidden', 'true');
             document.body.classList.remove('lightbox-lock');
+            stopVideo();
             if (image) image.removeAttribute('src');
             if (lastTrigger && typeof lastTrigger.focus === 'function') {
                 lastTrigger.focus();
             }
         }
 
-        document.querySelectorAll('.gallery-project[data-gallery-images]').forEach(function (card) {
+        document.querySelectorAll('[data-gallery-images]').forEach(function (card) {
             card.addEventListener('click', function () {
                 lastTrigger = card;
                 photos = (card.getAttribute('data-gallery-images') || '')
@@ -418,13 +442,18 @@ document.addEventListener('DOMContentLoaded', function () {
                     .map(function (src) { return src.trim(); })
                     .filter(Boolean);
                 if (!photos.length) return;
-                current = 0;
+                current = Math.min(parseInt(card.getAttribute('data-gallery-start'), 10) || 0, photos.length - 1);
                 if (title) title.textContent = card.getAttribute('data-gallery-title') || '';
                 lightbox.classList.add('open');
                 lightbox.setAttribute('aria-hidden', 'false');
                 document.body.classList.add('lightbox-lock');
                 render();
                 if (panel) panel.focus();
+                // Кнопка «Смотреть видео»: сразу запускаем ролик (браузер разрешает — был клик)
+                if (card.hasAttribute('data-gallery-start') && video && !video.hidden) {
+                    var started = video.play();
+                    if (started && started.catch) started.catch(function () {});
+                }
             });
         });
 
@@ -435,8 +464,9 @@ document.addEventListener('DOMContentLoaded', function () {
         document.addEventListener('keydown', function (e) {
             if (!lightbox.classList.contains('open')) return;
             if (e.key === 'Escape') close();
-            if (e.key === 'ArrowLeft') move(-1);
-            if (e.key === 'ArrowRight') move(1);
+            // В самом ролике стрелки перематывают видео, а не листают галерею
+            if (e.key === 'ArrowLeft' && e.target !== video) move(-1);
+            if (e.key === 'ArrowRight' && e.target !== video) move(1);
             if (e.key === 'Tab') {
                 var focusable = getFocusableElements();
                 if (!focusable.length) return;

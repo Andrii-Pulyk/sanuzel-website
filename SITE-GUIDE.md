@@ -94,6 +94,18 @@ Południe + ранние работы мастера из Украины 2018–
 в галерее (`src/templates/index.html` + тексты в `src/i18n/ru.json` / `pl.json`),
 затем `npm run build`.
 
+### Видеообзоры объектов
+
+Ролик лежит рядом с фото объекта: `src/images/works/<объект>/video.mp4` + заставка `video-poster.jpg`
+(имя строго `<ролик>-poster.jpg`). В `data-gallery-images` он стоит **вторым, сразу после первого фото**;
+галерея сама показывает `.mp4` как видео. На главной — значок `gallery-video-badge`, на странице «Работы» —
+кнопка `work-video-btn` с `data-gallery-start` (номер ролика в списке, счёт с нуля). Пример — `bialoleka-2026-11`.
+
+Подготовка: 1080×1920, H.264, CRF 27, `+faststart`, без метаданных (`-map_metadata -1`: в исходнике с телефона
+может быть геометка), вместо звука — музыка CC0. Файл больше 100 МБ GitHub не примет.
+Музыка в `bialoleka-2026-11`: «Calm Piano 1 (Vaporware)», cynicmusic, CC0 —
+https://opengameart.org/content/calm-piano-1-vaporware
+
 ## Мультигород (городские лендинги)
 
 Под каждый город из `build-config.js → cities` генерируется отдельная страница
