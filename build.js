@@ -414,6 +414,8 @@ function serviceNode(pageData, canonicalUrl) {
 
 function worksNode(indexData, canonicalUrl) {
   const projects = [
+    { index: 16, image: 'images/works/bialoleka-2026-11/cover.jpg', anchor: 'project-9' },
+    { index: 17, image: 'images/works/tarchomin-2026/cover.jpg', anchor: 'project-10' },
     { index: 12, image: 'images/works/wlochi-2026/cover.jpg', anchor: 'project-5' },
     { index: 13, image: 'images/works/wolomin-2026/cover.jpg', anchor: 'project-6' },
     { index: 14, image: 'images/works/bialoleka-2026/cover.jpg', anchor: 'project-7' },
